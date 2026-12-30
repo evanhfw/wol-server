@@ -1,36 +1,7 @@
 import type { AppConfig, ConfigEnvelope, HistoryResponse, OverviewResponse, ScheduleItem } from './types';
 
-const TOKEN_KEY = 'wol_token';
-
-export class ApiError extends Error {
-	status: number;
-	constructor(message: string, status: number) {
-		super(message);
-		this.status = status;
-	}
-}
-
-export function getToken(): string {
-	try {
-		return localStorage.getItem(TOKEN_KEY) || '';
-	} catch {
-		return '';
-	}
-}
-
-export function setToken(token: string): void {
-	try {
-		if (token) localStorage.setItem(TOKEN_KEY, token);
-		else localStorage.removeItem(TOKEN_KEY);
-	} catch {
-		// ignore storage errors
-	}
-}
-
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 	const headers = new Headers(init.headers);
-	const token = getToken();
-	if (token) headers.set('Authorization', `Bearer ${token}`);
 	if (init.body && !headers.has('Content-Type')) {
 		headers.set('Content-Type', 'application/json');
 	}
@@ -43,7 +14,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 		} catch {
 			// keep status text
 		}
-		throw new ApiError(msg, res.status);
+		throw new Error(msg);
 	}
 	return (await res.json()) as T;
 }

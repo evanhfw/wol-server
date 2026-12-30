@@ -9,7 +9,6 @@
 		| 'history'
 		| 'list'
 		| 'settings'
-		| 'key'
 		| 'sun'
 		| 'moon'
 		| 'refresh'
@@ -22,9 +21,7 @@
 		| 'save'
 		| 'reset'
 		| 'close'
-		| 'drive'
-		| 'chevron-down'
-		| 'chevron-up';
+		| 'drive';
 
 	interface Props {
 		name: IconName;
@@ -79,9 +76,6 @@
 	{:else if name === 'settings'}
 		<polygon points="12 3 19.5 7.5 19.5 16.5 12 21 4.5 16.5 4.5 7.5" />
 		<circle cx="12" cy="12" r="3" />
-	{:else if name === 'key'}
-		<rect x="3" y="8.5" width="7" height="7" />
-		<path d="M10 12h11M17.5 12v3M21 12v2.5" />
 	{:else if name === 'sun'}
 		<rect x="8.5" y="8.5" width="7" height="7" />
 		<path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2L17 7M7 17l-1.8 1.8" />
@@ -114,9 +108,5 @@
 	{:else if name === 'drive'}
 		<rect x="3" y="5" width="18" height="14" />
 		<path d="M3 14h18M7 16.5h.01M10.5 16.5h6" />
-	{:else if name === 'chevron-down'}
-		<path d="M5 9l7 7 7-7" />
-	{:else if name === 'chevron-up'}
-		<path d="M5 15l7-7 7 7" />
 	{/if}
 </svg>
