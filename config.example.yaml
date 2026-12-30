@@ -1,0 +1,48 @@
+server:
+  bind: "0.0.0.0"
+  port: 5000
+  token: ""                     # jika diisi, semua /api/* dan /metrics wajib Bearer token
+
+ui:
+  title: "Home Control"
+  refresh_s: 5
+  default_history: "24h"        # "24h" | "7d"
+
+modules:
+  pihole:
+    enabled: true
+    api_url: "http://127.0.0.1:8089/api"
+  docker:
+    enabled: true
+  mmc:
+    enabled: true
+
+hosts:
+  - name: "windows"
+    label: "Windows 11 — DESKTOP-VNS2G87"
+    ip: "192.168.18.10"
+    mac: "xx:xx:xx:xx:xx:xx"
+    os: "windows"
+    allow_power: true
+    ssh_user: "evan"
+    ssh_port: 22
+    broadcasts:
+      - "255.255.255.255"
+      - "192.168.18.255"
+
+checks:
+  - name: "Pi-hole API"
+    enabled: true
+  - name: "Backup"
+    type: "age"
+    path: "/mnt/backup/last-success"
+    max_age_s: 90000
+
+alerts:
+  ntfy: ""
+  telegram:
+    token: ""
+    chat_id: ""
+  cooldown_s: 900
+  disk_pct: 85
+  temp_c: 75
