@@ -1,52 +1,56 @@
-# Home Control — wol-server v4.0
+# Home Control — wol-server v5.0
 
-Dashboard Flask + sampler for the `aml-s9xx-box` controller. Live source of truth is
-`/opt/wol-server/wol_server.py`; edit it and restart `wol-server.service`.
+FastAPI + `uv` backend (`backend/`) and SvelteKit static UI (`frontend/` → `static/`).
+Legacy single-file Flask v4 is kept in `legacy/wol_server.py` while `armbian:5000`
+still runs v4. See [DESIGN_BRIEF.md](DESIGN_BRIEF.md) for architecture and API contract.
 
 > Do not run `/root/wol-deploy.sh`: it still copies the old v2 source over the live file.
 
-## Endpoints
+## Quick start (v5)
+
+```bash
+# Backend
+cd backend
+uv sync
+WOL_CONFIG=../config.example.yaml uv run uvicorn wol_server.main:app --host 0.0.0.0 --port 5050
+uv run pytest
+
+# Frontend (builds static files into ../static)
+cd frontend
+npm install
+npm run build
+```
+
+## Endpoints (v5)
 
 | Route | Purpose |
 |---|---|
-| `GET /` | Dashboard |
+| `GET /` | Static dashboard (`static/index.html`) |
+| `GET /docs` | OpenAPI interactive docs |
 | `GET /healthz` | Liveness, no auth |
-| `GET /api/overview` | Snapshot: hosts, services, local, Pi-hole, alerts, schedules, events |
-| `GET /api/status` | Host status only (v2-compatible) |
-| `GET /api/history?hours=24` | 1–168h uptime/latency buckets |
-| `GET/POST /api/schedules` | List / create schedules |
-| `DELETE /api/schedules/<id>` | Delete schedule |
-| `POST /api/schedules/<id>/toggle` | Enable/disable schedule |
-| `GET /metrics` | Prometheus text format |
-| `POST /api/wake/<name>` | Magic packet + wait up to 60s |
-| `POST /api/sleep/<name>` | Suspend via SSH |
-| `POST /api/reboot/<name>` | Reboot via SSH |
-| `POST /api/shutdown/<name>` | Shutdown via SSH |
+| `GET /api/v1/overview` | Snapshot: UI config, modules, hosts, services, local, Pi-hole, alerts, schedules, events |
+| `GET /api/v1/history?hours=24` | 1–168h uptime/latency buckets |
+| `GET/POST /api/v1/schedules` | List / create schedules |
+| `DELETE /api/v1/schedules/{id}` | Delete schedule |
+| `POST /api/v1/schedules/{id}/toggle` | Enable/disable schedule |
+| `GET /metrics` | Prometheus text format (`version=0.0.4`) |
+| `POST /api/v1/hosts/{name}/wake` | Magic packet + wait up to `WOL_WAKE_TIMEOUT` (default 60s) |
+| `POST /api/v1/hosts/{name}/sleep` | Suspend via SSH |
+| `POST /api/v1/hosts/{name}/reboot` | Reboot via SSH |
+| `POST /api/v1/hosts/{name}/shutdown` | Shutdown via SSH |
 
-If `token` in the config is non-empty, every API (including `/metrics`) needs
-`Authorization: Bearer <token>` or `?token=<token>`. `/` and `/healthz` stay open.
-Cross-origin mutations are rejected (Origin check).
+If `server.token` in the config is non-empty, every `/api/v1/*` route and `/metrics`
+require `Authorization: Bearer <token>` (or `?token=<token>` / `wol_token` cookie).
+`/`, `/docs`, and `/healthz` stay open. Cross-origin mutations are rejected (Origin check).
 
 ## Config
 
-`/etc/wol-server/config.json` (mode 600). Existing host fields are unchanged. Optional:
+`/etc/wol-server/config.yaml` (mode `600`, template: `config.example.yaml`).
+Falls back to `/etc/wol-server/config.json` during v4 → v5 migration.
+Override path via `WOL_CONFIG`. Changes are picked up automatically (cached by mtime/size).
 
-```json
-{
-  "alerts": {
-    "ntfy": "https://ntfy.sh/random-topic",
-    "telegram": {"token": "123:abc", "chat_id": "123456"},
-    "cooldown_s": 900,
-    "disk_pct": 85,
-    "temp_c": 75
-  },
-  "checks": [
-    {"name": "Backup", "type": "age", "path": "/mnt/backup/last-success", "max_age_s": 90000},
-    {"name": "Plex", "type": "http", "url": "http://192.168.18.14:32400/web/index.html", "timeout": 4},
-    {"name": "SMB", "type": "tcp", "host": "192.168.18.67", "port": 445}
-  ]
-}
-```
+Key sections: `server`, `ui`, `modules` (`pihole`, `docker`, `mmc`), `hosts`, `checks`,
+and `alerts` (`ntfy`, `telegram`, `cooldown_s`, `disk_pct`, `temp_c`).
 
 - Built-in checks: Pi-hole API, Docker, Tailscale, WAN ping (loss/latency), DNS.
 - Config checks override a built-in with the same `name`; otherwise they are appended.

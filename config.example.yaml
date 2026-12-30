@@ -8,12 +8,25 @@ ui:
   refresh_s: 5
   default_history: "24h"        # "24h" | "7d"
 
+runtime:
+  ssh_key: "/root/.ssh/id_ed25519"
+  wake_timeout: 60
+  wake_poll_s: 3
+  sample_interval: 60
+  retention_days: 14
+  max_schedules: 20
+  default_broadcasts:
+    - "255.255.255.255"
+    - "192.168.18.255"
+  db_path: "/var/lib/wol-server/metrics.db"
+  events_path: "/var/lib/wol-server/events.jsonl"
+
 modules:
   pihole:
     enabled: true
     api_url: "http://127.0.0.1:8089/api"
   docker:
-    enabled: true
+    enabled: false
   mmc:
     enabled: true
 

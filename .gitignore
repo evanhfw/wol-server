@@ -1,4 +1,14 @@
 __pycache__/
 *.pyc
+*.egg-info/
 .env
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+frontend/node_modules/
+frontend/.svelte-kit/
+frontend/build/
 config.json
+config.yaml
