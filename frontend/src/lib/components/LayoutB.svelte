@@ -2,6 +2,10 @@
 	import type { OverviewResponse } from '$lib/types';
 	import { fmtDateTime, fmtNum, fmtPct, fmtUptime, sparklinePath } from '$lib/format';
 	import Icon from './Icon.svelte';
+	import { Badge } from '$lib/components/ui/badge';
+	import { Button } from '$lib/components/ui/button';
+	import { Card } from '$lib/components/ui/card';
+	import { Separator } from '$lib/components/ui/separator';
 	import AutomationTab from './AutomationTab.svelte';
 	import NetworkTab from './NetworkTab.svelte';
 	import NodeTab from './NodeTab.svelte';
@@ -51,7 +55,7 @@
 <div class="grid gap-4 lg:grid-cols-12">
 	<!-- Left Persistent Sidebar -->
 	<aside class="space-y-3 lg:col-span-4 xl:col-span-3">
-		<div class="hc-card p-2">
+		<Card class="p-2 gap-0 shadow-none">
 			<div class="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-dim);">
 				Hosts ({data.hosts.filter((h) => h.online).length}/{data.hosts.length})
 			</div>
@@ -74,15 +78,18 @@
 								<div class="hc-mono truncate text-[10px]" style="color: var(--text-dim);">{h.ip}</div>
 							</div>
 						</div>
-						<span class="hc-mono shrink-0 text-[10px]" style="color: var(--text-muted);">
+						<Badge
+							variant={h.online ? 'secondary' : 'outline'}
+							class="hc-mono shrink-0 text-[10px] px-1.5 py-0"
+						>
 							{h.online && h.rtt != null ? fmtNum(h.rtt, 'ms') : h.online ? 'UP' : 'OFF'}
-						</span>
+						</Badge>
 					</button>
 				{/each}
 			</div>
-		</div>
+		</Card>
 
-		<div class="hc-card p-2">
+		<Card class="p-2 gap-0 shadow-none">
 			<div class="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-dim);">
 				Controller
 			</div>
@@ -119,7 +126,7 @@
 					<span>Config (YAML)</span>
 				</button>
 			</div>
-		</div>
+		</Card>
 
 		{#if data.alerts.length > 0}
 			<div class="hc-card border p-2.5" style="border-color: var(--err); background: var(--err-soft);">
@@ -138,8 +145,8 @@
 		{#if effectiveSelection.kind === 'host' && activeHost}
 			{@const m = activeHost.metrics}
 			{@const waking = !!wakeState[activeHost.name]}
-			<section class="hc-card space-y-4 p-4">
-				<div class="flex flex-wrap items-start justify-between gap-3 border-b pb-3" style="border-color: var(--border);">
+			<Card class="space-y-4 p-4 gap-0 shadow-none">
+				<div class="flex flex-wrap items-start justify-between gap-3">
 					<div>
 						<div class="flex items-center gap-2">
 							<Icon name="server" size={18} style="color: {activeHost.online ? 'var(--ok)' : 'var(--err)'};" />
@@ -152,30 +159,29 @@
 
 					<div class="flex flex-wrap gap-2">
 						{#if !activeHost.online}
-							<button
-								type="button"
-								class="hc-btn flex items-center gap-1.5 border px-4 py-2 text-xs font-bold uppercase"
-								style="border-color: var(--accent); background: var(--accent); color: var(--accent-fg);"
+							<Button
+								size="sm"
+								class="gap-1.5 text-xs font-bold uppercase"
 								disabled={waking}
 								onclick={() => onWake(activeHost.name)}
 							>
 								<Icon name="zap" size={14} />
 								{waking ? `Waking ${wakeState[activeHost.name].remaining}s` : 'Wake Host'}
-							</button>
+							</Button>
 						{:else if activeHost.allow_power}
 							{#if confirmAction}
-								<button
-									type="button"
-									class="hc-btn border px-3 py-1.5 text-xs"
-									style="border-color: var(--border-strong); color: var(--text);"
+								<Button
+									size="sm"
+									variant="outline"
+									class="text-xs"
 									onclick={() => (confirmAction = null)}
 								>
 									Batal
-								</button>
-								<button
-									type="button"
-									class="hc-btn px-3 py-1.5 text-xs font-bold uppercase text-white"
-									style="background: var(--err);"
+								</Button>
+								<Button
+									size="sm"
+									variant="destructive"
+									class="text-xs font-bold uppercase"
 									onclick={() => {
 										const act = confirmAction;
 										confirmAction = null;
@@ -183,39 +189,40 @@
 									}}
 								>
 									Konfirmasi {confirmAction}
-								</button>
+								</Button>
 							{:else}
-								<button
-									type="button"
-									class="hc-btn flex items-center gap-1 border px-3 py-1.5 text-xs uppercase"
-									style="border-color: var(--border-strong); color: var(--text);"
+								<Button
+									size="sm"
+									variant="outline"
+									class="gap-1 text-xs uppercase"
 									disabled={!!busyHost[activeHost.name]}
 									onclick={() => (confirmAction = 'sleep')}
 								>
 									<Icon name="sleep" size={13} /> Sleep
-								</button>
-								<button
-									type="button"
-									class="hc-btn flex items-center gap-1 border px-3 py-1.5 text-xs uppercase"
-									style="border-color: var(--border-strong); color: var(--text);"
+								</Button>
+								<Button
+									size="sm"
+									variant="outline"
+									class="gap-1 text-xs uppercase"
 									disabled={!!busyHost[activeHost.name]}
 									onclick={() => (confirmAction = 'reboot')}
 								>
 									<Icon name="refresh" size={13} /> Reboot
-								</button>
-								<button
-									type="button"
-									class="hc-btn flex items-center gap-1 border px-3 py-1.5 text-xs uppercase"
-									style="border-color: var(--err); color: var(--err);"
+								</Button>
+								<Button
+									size="sm"
+									variant="destructive"
+									class="gap-1 text-xs uppercase"
 									disabled={!!busyHost[activeHost.name]}
 									onclick={() => (confirmAction = 'shutdown')}
 								>
 									<Icon name="power" size={13} /> Shutdown
-								</button>
+								</Button>
 							{/if}
 						{/if}
 					</div>
 				</div>
+				<Separator />
 
 				<!-- Large Metrics Grid -->
 				{#if activeHost.online && m}
@@ -310,7 +317,7 @@
 						<div class="text-[11px]" style="color: var(--text-dim);">Belum ada log untuk host ini.</div>
 					{/each}
 				</div>
-			</section>
+			</Card>
 		{:else if effectiveSelection.kind === 'system'}
 			<div class="space-y-4">
 				<NodeTab {data} variant="b" />

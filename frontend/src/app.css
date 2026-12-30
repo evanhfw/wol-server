@@ -1,5 +1,31 @@
 @import "tailwindcss";
 
+@theme inline {
+	--color-background: var(--bg);
+	--color-foreground: var(--text);
+	--color-card: var(--surface);
+	--color-card-foreground: var(--text);
+	--color-popover: var(--bg-elevated);
+	--color-popover-foreground: var(--text);
+	--color-primary: var(--accent);
+	--color-primary-foreground: var(--accent-fg);
+	--color-secondary: var(--surface-2);
+	--color-secondary-foreground: var(--text);
+	--color-muted: var(--surface-2);
+	--color-muted-foreground: var(--text-muted);
+	--color-accent: var(--accent-soft);
+	--color-accent-foreground: var(--accent);
+	--color-destructive: var(--err);
+	--color-destructive-foreground: #ffffff;
+	--color-border: var(--border);
+	--color-input: var(--border-strong);
+	--color-ring: var(--accent);
+	--radius-sm: 0.125rem;
+	--radius-md: 0.25rem;
+	--radius-lg: 0.25rem;
+	--radius-xl: 0.25rem;
+}
+
 :root,
 html[data-variant="a"][data-mode="dark"] {
 	--bg: #0b0f14;

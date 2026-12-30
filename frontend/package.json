@@ -10,17 +10,22 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
+    "@internationalized/date": "^3.12.4",
     "@sveltejs/adapter-static": "^3.0.8",
     "@sveltejs/kit": "^2.17.3",
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
     "@tailwindcss/vite": "^4.0.9",
+    "bits-ui": "^2.24.4",
     "svelte": "^5.20.2",
     "svelte-check": "^4.1.4",
+    "tailwind-variants": "^3.3.1",
     "tailwindcss": "^4.0.9",
     "typescript": "^5.7.3",
     "vite": "^6.1.0"
   },
   "dependencies": {
-    "layerchart": "^2.17.2"
+    "clsx": "^2.1.1",
+    "layerchart": "^2.17.2",
+    "tailwind-merge": "^3.7.3"
   }
 }

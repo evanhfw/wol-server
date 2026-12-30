@@ -2,6 +2,8 @@
 	import type { AppConfig, Variant } from '$lib/types';
 	import { api } from '$lib/api';
 	import Icon from './Icon.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import { Switch } from '$lib/components/ui/switch';
 
 	interface Props {
 		variant: Variant;
@@ -257,18 +259,18 @@
 		<section class="hc-card {variant === 'b' ? 'p-3' : 'p-4'}">
 			<h2 class="hc-label mb-3 text-sm font-semibold">Modul Monitoring</h2>
 			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-				<label class="hc-panel flex items-center gap-2.5 px-3 py-2.5 text-sm">
-					<input type="checkbox" bind:checked={draft.modules.pihole.enabled} />
+				<div class="hc-panel flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm">
 					<span>Pi-hole</span>
-				</label>
-				<label class="hc-panel flex items-center gap-2.5 px-3 py-2.5 text-sm">
-					<input type="checkbox" bind:checked={draft.modules.docker.enabled} />
+					<Switch bind:checked={draft.modules.pihole.enabled} />
+				</div>
+				<div class="hc-panel flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm">
 					<span>Docker</span>
-				</label>
-				<label class="hc-panel flex items-center gap-2.5 px-3 py-2.5 text-sm">
-					<input type="checkbox" bind:checked={draft.modules.mmc.enabled} />
+					<Switch bind:checked={draft.modules.docker.enabled} />
+				</div>
+				<div class="hc-panel flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm">
 					<span>eMMC (mmc)</span>
-				</label>
+					<Switch bind:checked={draft.modules.mmc.enabled} />
+				</div>
 				<label class="space-y-1 text-xs">
 					<span style="color: var(--text-muted);">Pi-hole API URL</span>
 					<input class="hc-input hc-mono w-full px-3 py-1.5 text-xs" bind:value={draft.modules.pihole.api_url} />
@@ -401,23 +403,12 @@
 				>
 					<span class="text-sm font-medium">Ada perubahan belum disimpan.</span>
 					<div class="flex gap-2">
-						<button
-							type="button"
-							class="hc-btn flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium"
-							style="border-color: var(--border-strong); color: var(--text);"
-							onclick={resetDraft}
-						>
+						<Button size="sm" variant="outline" class="gap-1.5 text-xs" onclick={resetDraft}>
 							<Icon name="reset" size={13} /> Reset
-						</button>
-						<button
-							type="button"
-							class="hc-btn flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold"
-							style="background: var(--accent); color: var(--accent-fg);"
-							disabled={saving}
-							onclick={handleSave}
-						>
+						</Button>
+						<Button size="sm" class="gap-1.5 text-xs font-semibold" disabled={saving} onclick={handleSave}>
 							<Icon name="save" size={13} /> {saving ? 'Menyimpan…' : 'Simpan Config'}
-						</button>
+						</Button>
 					</div>
 				</div>
 			</div>

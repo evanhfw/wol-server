@@ -3,6 +3,8 @@
 	import { api } from '$lib/api';
 	import { fmtAge } from '$lib/format';
 	import Icon from '$lib/components/Icon.svelte';
+	import { Badge } from '$lib/components/ui/badge';
+	import { Button } from '$lib/components/ui/button';
 	import LayoutB from '$lib/components/LayoutB.svelte';
 	import SettingsTab from '$lib/components/SettingsTab.svelte';
 
@@ -140,44 +142,38 @@
 
 		<div class="flex shrink-0 items-center gap-1.5">
 			{#if data && data.alerts.length > 0}
-				<span
-					class="hc-btn hidden items-center gap-1.5 border px-2 py-1 text-xs font-bold uppercase sm:flex"
-					style="border-color: var(--err); background: var(--err-soft); color: var(--err);"
-				>
+				<Badge variant="destructive" class="hidden items-center gap-1.5 text-xs font-bold sm:flex">
 					<Icon name="alert" size={13} />
 					<span class="hc-mono">{data.alerts.length}</span>
-				</span>
+				</Badge>
 			{/if}
 
-			<button
-				type="button"
-				class="hc-btn flex h-8 w-8 items-center justify-center border"
-				style="border-color: var(--border); color: var(--text-muted);"
+			<Button
+				variant="outline"
+				size="icon-sm"
 				onclick={() => fetchOverview(true)}
 				aria-label="Refresh"
 			>
 				<Icon name="refresh" size={14} />
-			</button>
+			</Button>
 
-			<button
-				type="button"
-				class="hc-btn flex h-8 w-8 items-center justify-center border"
-				style="border-color: var(--border); color: var(--text-muted);"
+			<Button
+				variant="outline"
+				size="icon-sm"
 				onclick={toggleMode}
 				aria-label="Toggle dark/light mode"
 			>
 				<Icon name={mode === 'dark' ? 'sun' : 'moon'} size={14} />
-			</button>
+			</Button>
 
-			<button
-				type="button"
-				class="hc-btn flex h-8 w-8 items-center justify-center border"
-				style="border-color: {settingsDirty ? 'var(--warn)' : 'var(--border)'}; color: {settingsDirty ? 'var(--warn)' : 'var(--text-muted)'};"
+			<Button
+				variant={settingsDirty ? 'default' : 'outline'}
+				size="icon-sm"
 				onclick={() => (showSettingsDrawer = true)}
 				aria-label="Settings"
 			>
 				<Icon name="settings" size={14} />
-			</button>
+			</Button>
 		</div>
 	</div>
 </header>
