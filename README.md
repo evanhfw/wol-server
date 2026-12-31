@@ -1,8 +1,6 @@
 # Home Control — wol-server v5.0
 
 FastAPI + `uv` backend (`backend/`) and SvelteKit static UI (`frontend/` → `static/`).
-Legacy single-file Flask v4 is kept in `legacy/wol_server.py` while `armbian:5000`
-still runs v4.
 
 > Do not run `/root/wol-deploy.sh`: it still copies the old v2 source over the live file.
 
